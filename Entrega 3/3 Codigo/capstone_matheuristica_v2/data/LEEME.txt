@@ -1,5 +1,9 @@
-Poner acá:
+Datos del proyecto (ya incluidos en esta carpeta):
   set_datos_transversal.xlsx
   instancias_small.xlsx
   instancias_big.xlsx
-  grafo_santiago        (el MultiDiGraph pickleado del notebook del curso)
+  diccionario_datos.xlsx
+  matriz_osmnx_120.npz   (tiempos y distancias ya calculados sobre la red vial)
+
+grafo_santiago (el MultiDiGraph del notebook del curso, 79 MB) no viene en el repositorio:
+solo hace falta para recalcular la matriz desde cero.
