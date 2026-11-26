@@ -1,5 +1,0 @@
-ERRORES
-(ninguno)
-
-ALERTAS
-(ninguna)

@@ -1,6 +1,0 @@
-big 7 4 cargas-25
-big 10 3 cargas-25
-big 7 4 cargas+25
-big 10 3 cargas+25
-big 7 4 cargas+50
-big 10 3 cargas+50
