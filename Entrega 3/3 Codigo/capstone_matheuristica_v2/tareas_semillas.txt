@@ -1,0 +1,13 @@
+# tipo instancia semana escenario [semilla]  -> python correr_paralelo.py --lista tareas_semillas.txt --procesos 2 -- --hilos 2
+big 10 3 base 1
+big 10 3 base 2
+big 10 3 base 3
+big 1 1 base 1
+big 1 1 base 2
+big 1 1 base 3
+big 7 4 base 1
+big 7 4 base 2
+big 7 4 base 3
+big 8 3 base 1
+big 8 3 base 2
+big 8 3 base 3

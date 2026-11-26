@@ -38,6 +38,7 @@ class SolucionDia:
 
     @property
     def costo(self) -> float:
+        """Costo total de las rutas del día."""
         return sum(r.costo for r in self.rutas.values())
 
 
@@ -60,6 +61,7 @@ def mejor_insercion(ev: Evaluador, paradas: list, tid: str, veh: str, base: str,
 
 
 def _vehiculos_del_dia(inst: Instancia, tramos: list[str], cat: Catalogo) -> list[str]:
+    """Vehículos de la instancia que pueden atender al menos un tramo del día."""
     usados = set()
     for tid in tramos:
         usados |= cat.tramos[tid].vehiculos
@@ -165,6 +167,7 @@ def construir_grasp(ev: Evaluador, inst: Instancia, M: Matriz, cfg: Config,
     cache: dict[str, dict[str, tuple]] = {}
 
     def recomputar(tid: str, vehs):
+        """Recalcula en el cache la mejor inserción del tramo `tid` en cada vehículo de `vehs`."""
         d = cache.setdefault(tid, {})
         tr = cat.tramos[tid]
         for v in vehs:
@@ -367,6 +370,7 @@ class Pool:
     """Columnas del maestro: la mejor ruta encontrada para cada secuencia."""
 
     def __init__(self, cfg: Config):
+        """Crea el pool vacío, sin rutas ni rutas protegidas."""
         self.cfg = cfg
         self.rutas: dict[tuple, Ruta] = {}
         self.protegidas: set[tuple] = set()
@@ -381,6 +385,7 @@ class Pool:
             self.protegidas.add(clave)
 
     def agregar(self, r: Ruta | None) -> None:
+        """Agrega la ruta al pool, o reemplaza la guardada si la nueva es más barata."""
         if r is None or not r.paradas:
             return
         clave = (r.vehiculo, r.base, r.dia, r.tramos)
@@ -389,6 +394,7 @@ class Pool:
             self.rutas[clave] = r
 
     def agregar_solucion(self, sol: SolucionDia) -> None:
+        """Agrega al pool todas las rutas de una solución diaria."""
         for r in sol.rutas.values():
             self.agregar(r)
 
@@ -410,6 +416,7 @@ class Pool:
         self.rutas = nuevas
 
     def columnas(self) -> list[Ruta]:
+        """Lista de rutas del pool, que son las columnas del maestro."""
         return list(self.rutas.values())
 
 
@@ -450,6 +457,7 @@ def limpiar_planes_incompletos(ev: Evaluador, cat: Catalogo, sol: SolucionDia) -
 
 # --------------------------------------------------------------------------- #
 def _tramos_del_dia(inst, cat, seleccion, dia) -> list[str]:
+    """Tramos del día que salen de los planes elegidos en `seleccion`."""
     tramos = []
     for s in inst.por_dia(dia):
         plan = seleccion.get(s.id)
@@ -558,10 +566,12 @@ def pricing_dia(ev: Evaluador, inst: Instancia, cfg: Config, cat: Catalogo,
     cache: dict[str, dict[str, tuple]] = {}
 
     def uso_vd(v):
+        """Costo dual de empezar a usar el vehículo `v` en el día (duales de y y z)."""
         return (-duales.mu.get((v, dia), 0.0)
                 - duales.nu.get((v, asignacion[v], dia), 0.0))
 
     def recomputar(tid, vehs):
+        """Recalcula en el cache el costo reducido de insertar el tramo `tid` en cada vehículo de `vehs`."""
         d = cache.setdefault(tid, {})
         tr = cat.tramos[tid]
         for v in vehs:

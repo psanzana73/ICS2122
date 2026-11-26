@@ -36,6 +36,7 @@ GRILLA = 15            # min
 
 @lru_cache(maxsize=1)
 def _pool(archivo: str):
+    """Lee las instancias reales y saca las estadísticas y plantillas para generar semanas nuevas."""
     hojas = pd.read_excel(archivo, sheet_name=None)
     df = pd.concat([h.assign(hoja=k) for k, h in hojas.items()], ignore_index=True)
     for c in ("pickup_window_start", "pickup_window_end", "delivery_window_start", "delivery_due"):

@@ -34,6 +34,7 @@ def a_minutos(valor) -> int:
 
 
 def a_bool(valor) -> bool:
+    """Convierte un valor del Excel (bool, número o texto) a True/False."""
     if isinstance(valor, bool):
         return valor
     if isinstance(valor, (int, float)):
@@ -143,10 +144,12 @@ class Instancia:
     solicitudes: list[Solicitud]
 
     def por_dia(self, dia: int) -> list[Solicitud]:
+        """Solicitudes del día `dia`."""
         return [s for s in self.solicitudes if s.dia == dia]
 
     @property
     def dias(self) -> list[int]:
+        """Días de la semana que tienen solicitudes, ordenados."""
         return sorted({s.dia for s in self.solicitudes})
 
 
@@ -154,6 +157,7 @@ class Instancia:
 # carga
 # --------------------------------------------------------------------------- #
 def cargar(cfg: Config) -> Instancia:
+    """Lee los Excel de datos y arma la Instancia de la semana configurada."""
     tx = pd.read_excel(cfg.archivo_transversal, sheet_name=None)
     es_small = cfg.tipo_instancia == "small"
 

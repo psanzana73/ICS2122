@@ -75,7 +75,7 @@ INDICADORES = [
     ("km_por_solicitud_atendida", "Kilómetros por solicitud atendida", 1, "{:.1f}"),
     ("factor_recorrido", "Factor de recorrido (km reales / km directos)", 1, "{:.2f}"),
     ("fraccion_km_vacio", "Kilómetros recorridos vacío (%)", 100, "{:.1f}"),
-    ("uso_capacidad_medio", "Uso medio de capacidad a bordo (%)", 100, "{:.1f}"),
+    ("uso_capacidad_medio", "Ocupación del vehículo (%)", 100, "{:.1f}"),
     ("tramos_por_ruta", "Tramos por ruta", 1, "{:.2f}"),
     ("pct_rutas_1_2_tramos", "Rutas con 1 o 2 tramos (%)", 100, "{:.1f}"),
     ("pct_entregas_atrasadas", "Entregas atrasadas (%)", 100, "{:.2f}"),

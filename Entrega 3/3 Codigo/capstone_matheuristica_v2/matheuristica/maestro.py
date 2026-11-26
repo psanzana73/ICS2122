@@ -81,6 +81,7 @@ class Solucion:
 def _modelo(inst: Instancia, cat: Catalogo, cfg: Config, columnas: list[Ruta],
             planes_activos: set[str] | None, relajado: bool,
             inicio: "Solucion | None" = None):
+    """Arma el modelo de Gurobi del maestro semanal (entero o relajado) y devuelve el modelo y sus variables."""
     m = gp.Model("maestro_semanal")
     m.Params.OutputFlag = 1 if cfg.log_gurobi else 0
     m.Params.MIPGap = cfg.mip_gap
@@ -222,6 +223,7 @@ class LicenciaInsuficiente(RuntimeError):
 
 
 def _optimizar(modelo):
+    """Optimiza el modelo y avisa con LicenciaInsuficiente si se pasa del límite de la licencia gratuita."""
     try:
         modelo.optimize()
     except gp.GurobiError as err:
@@ -289,6 +291,7 @@ def relajacion(inst: Instancia, cat: Catalogo, cfg: Config, columnas: list[Ruta]
 def resolver(inst: Instancia, cat: Catalogo, cfg: Config, columnas: list[Ruta],
              planes_activos: set[str] | None = None,
              inicio: Solucion | None = None, lp=None) -> Solucion:
+    """Resuelve el maestro entero sobre el pool y devuelve la Solucion con la cota del LP."""
     # --- relajación lineal: cota inferior + precios duales ----------------
     if lp is None:
         lp = relajacion(inst, cat, cfg, columnas, planes_activos)

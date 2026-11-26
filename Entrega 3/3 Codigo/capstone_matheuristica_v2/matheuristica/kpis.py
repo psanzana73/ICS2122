@@ -36,6 +36,7 @@ def _uso_capacidad(r, cat, M, cap):
 
 
 def calcular(inst: Instancia, cat: Catalogo, cfg: Config, sol: Solucion, M=None) -> dict:
+    """Calcula los indicadores de la solución y los devuelve en un diccionario."""
     total_sol = len(inst.solicitudes)
     inst_sol = {s.id: s for s in inst.solicitudes}
     n_ext = len(sol.externalizadas)
@@ -123,6 +124,7 @@ def calcular(inst: Instancia, cat: Catalogo, cfg: Config, sol: Solucion, M=None)
 
 def exportar(inst: Instancia, cat: Catalogo, cfg: Config, sol: Solucion,
              kpis: dict, sufijo: str) -> None:
+    """Exporta a CSV los KPIs, las rutas, el uso de vehículos, el posicionamiento y la coordinación."""
     out = Path(cfg.dir_salida)
     out.mkdir(parents=True, exist_ok=True)
 

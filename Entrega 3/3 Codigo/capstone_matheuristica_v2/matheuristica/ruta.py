@@ -46,11 +46,13 @@ class Ruta:
 
     @property
     def clave(self):
+        """Identificador de la ruta: (vehículo, base, día, paradas)."""
         return (self.vehiculo, self.base, self.dia, self.paradas)
 
 
 class Evaluador:
     def __init__(self, inst: Instancia, M: Matriz, cfg: Config, cat: Catalogo):
+        """Guarda los datos, arma las incompatibilidades por clase y la cuota diaria del costo fijo."""
         self.inst, self.M, self.cfg, self.cat = inst, M, cfg, cat
         self._cache_parada: dict[tuple[str, int], tuple] = {}
         self.pares_incompatibles = inst.incompatibles
@@ -189,6 +191,7 @@ class Evaluador:
         return salida
 
     def _precedencia_ok(self, paradas):
+        """True si cada entrega aparece después del retiro de su tramo."""
         vistos = set()
         for tid, tipo in paradas:
             if tipo == PICK:
@@ -198,6 +201,7 @@ class Evaluador:
         return True
 
     def _plazos_ok(self, paradas, tiempos):
+        """True si se cumplen los topes de entrega y el tiempo máximo de transporte de cada tramo."""
         ini_pick = {}
         for (tid, tipo), t in zip(paradas, tiempos):
             tr = self.cat.tramos[tid]
@@ -214,6 +218,7 @@ class Evaluador:
 
     # ------------------------------------------------------------------ #
     def evaluar(self, paradas, vehiculo: str, base: str, dia: int) -> Ruta | None:
+        """Evalúa la secuencia: devuelve la Ruta con sus métricas y costo, o None si es infactible."""
         if not paradas:
             return None
         veh = self.inst.vehiculos[vehiculo]

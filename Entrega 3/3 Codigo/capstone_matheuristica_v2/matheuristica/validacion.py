@@ -10,7 +10,9 @@ Errores (la solución viola el modelo):
   sin reinicio en el hub), capacidad, incompatibilidad a bordo, una ruta por
   vehículo-día desde su base semanal, capacidad de bases, jornada 08:00 +
   sobretiempo <= Θ (S1), sobretiempo reportado = retorno - 17:00, partes de
-  una división / piernas de una transferencia en vehículos distintos.
+  una división / piernas de una transferencia en vehículos distintos,
+  capacidad diaria y habilitación de los hubs, y (si se pasa `ev`) tiempos de
+  viaje entre paradas y kilómetros recalculados con la matriz.
 
 Alertas de coherencia (la solución es factible pero sospechosa):
   solicitudes externalizadas que un vehículo-día ya pagado y ocioso podía
@@ -188,8 +190,45 @@ def validar(inst: Instancia, cat: Catalogo, cfg: Config, sol: Solucion,
         if n > inst.bases[b].capacidad:
             err.append(f"base {b}: {n} vehículos > capacidad {inst.bases[b].capacidad}")
 
+    # ------------------------------------------------ hubs (capacidad y habilitación)
+    ops, cant = defaultdict(int), defaultdict(float)
+    for p in sol.planes:
+        pl = cat.planes[p]
+        if pl.tipo == "transferencia":
+            if pl.hub not in sol.hubs:
+                err.append(f"{p}: usa el hub {pl.hub}, que no está habilitado")
+            ops[(pl.hub, pl.dia)] += pl.n_ops_hub
+            cant[(pl.hub, pl.dia)] += pl.cantidad_hub
+    for (h, d), n in ops.items():
+        H = inst.hubs[h]
+        if n > H.cap_diaria_ops:
+            err.append(f"hub {h} d{d}: {n} operaciones > {H.cap_diaria_ops}")
+        if cant[(h, d)] > H.cap_diaria_cantidad + EPS:
+            err.append(f"hub {h} d{d}: {cant[(h, d)]} unidades > {H.cap_diaria_cantidad}")
+
+    # ------------------------------------------------ tiempos de viaje y distancia
+    # (usa la matriz del evaluador; la revisión 100 % independiente de los CSV
+    # entregados la hace revalidar_rutas.py)
+    if ev is not None:
+        M = ev.M
+        for r in sol.rutas:
+            pos, libre, dist = r.base, r.salida, 0.0
+            for (tid, tipo), t in zip(r.paradas, r.tiempos):
+                tr = cat.tramos[tid]
+                nodo = tr.origen if tipo == 0 else tr.destino
+                if t + 0.01 < libre + M.tiempo(pos, nodo):
+                    err.append(f"{r.vehiculo} d{r.dia}: no alcanza a llegar a {nodo}")
+                dist += M.dist(pos, nodo)
+                libre = t + (tr.serv_pickup if tipo == 0 else tr.serv_delivery)
+                pos = nodo
+            if r.retorno + 0.01 < libre + M.tiempo(pos, r.base):
+                err.append(f"{r.vehiculo} d{r.dia}: retorno antes de alcanzar la base")
+            dist += M.dist(pos, r.base)
+            if abs(dist - r.distancia) > 0.01:
+                err.append(f"{r.vehiculo} d{r.dia}: distancia {r.distancia:.2f} != {dist:.2f}")
+
     # ------------------------------------------------ coherencia económica
-    usados = {(r.vehiculo, r.dia) for r in sol.rutas}
+    usados ={(r.vehiculo, r.dia) for r in sol.rutas}
     n_pagados = len(sol.posicionamiento) * len(inst.dias)
     for rid in sorted(ext):
         s = S[rid]

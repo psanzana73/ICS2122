@@ -13,7 +13,8 @@ Paramétricos:   demanda+N / demanda-N (N en %), congestionN (N en %),
                 base_en_<hub> (abre una base nueva en ese punto, p. ej. base_en_providencia),
                 ventanas+N / ventanas-N (ventanas N min más anchas o angostas),
                 sin_division, cap_bases+N / cap_bases-N (capacidad de cada base N % mayor o menor),
-                tamPPP_rR (semana generada de PPP % del tamaño BIG, réplica R; ver generador.py)
+                tamPPP_rR (semana generada de PPP % del tamaño BIG, réplica R; ver generador.py),
+                cargas+N / cargas-N (cantidad de cada solicitud N % mayor o menor)
 """
 
 from __future__ import annotations
@@ -41,11 +42,15 @@ DESCRIPCION = {
 
 
 def describir(nombre: str) -> str:
+    """Descripción en palabras del escenario `nombre`."""
     if nombre in DESCRIPCION:
         return DESCRIPCION[nombre]
     m = re.fullmatch(r"tam(\d+)_r(\d+)", nombre)
     if m:
         return f"Semana generada de {int(m[1])} % del tamaño BIG (réplica {m[2]})"
+    m = re.fullmatch(r"cargas([+-])(\d+)", nombre)
+    if m:
+        return f"Cantidad de cada solicitud {m[2]} % {'mayor' if m[1] == '+' else 'menor'}"
     m = re.fullmatch(r"demanda([+-])(\d+)", nombre)
     if m:
         return f"{m[2]} % {'más' if m[1] == '+' else 'menos'} solicitudes"
@@ -91,8 +96,16 @@ def aplicar(nombre: str | None, inst, cfg, semilla: int = 7) -> None:
     m_nueva = re.fullmatch(r"base_en_([a-z_]+)", nombre)
     m_ven = re.fullmatch(r"ventanas([+-])(\d+)", nombre)
     m_cap = re.fullmatch(r"cap_bases([+-])(\d+)", nombre)
+    m_car = re.fullmatch(r"cargas([+-])(\d+)", nombre)
 
-    if m_dem and m_dem[1] == "+":
+    if m_car:
+        # Misma solicitud, más o menos unidades. Mínimo 1 unidad. Las reglas de
+        # división (mínimo por parte, máximo de vehículos) y los tiempos de
+        # servicio quedan como vienen en los datos.
+        fac = 1 + int(m_car[2]) / 100 * (1 if m_car[1] == "+" else -1)
+        inst.solicitudes = [replace(s, cantidad=max(1, round(s.cantidad * fac)))
+                            for s in inst.solicitudes]
+    elif m_dem and m_dem[1] == "+":
         f = int(m_dem[2]) / 100
         nuevas = []
         for d in inst.dias:
@@ -183,6 +196,7 @@ BASE_NUEVA = "B_NUEVA"
 
 
 def hub_de(nombre: str, inst) -> str:
+    """Id del punto de transferencia con ese nombre; error si no existe."""
     h = "T_" + nombre.upper()
     if h not in inst.hubs:
         raise ValueError(f"punto desconocido: {h}. Opciones: {sorted(inst.hubs)}")
@@ -190,6 +204,7 @@ def hub_de(nombre: str, inst) -> str:
 
 
 def aplicar_matriz(nombre: str | None, M) -> None:
+    """Aplica a la matriz los cambios del escenario (base nueva o congestión)."""
     m_nueva = re.fullmatch(r"base_en_([a-z_]+)", nombre or "")
     if m_nueva:
         # la base nueva queda en el mismo nodo que el punto de transferencia

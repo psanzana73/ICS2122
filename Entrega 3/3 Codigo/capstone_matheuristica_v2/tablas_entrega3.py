@@ -1,5 +1,5 @@
 """Tablas (cuerpo LaTeX) y figuras del informe final a partir de outputs/analisis_e3.
-Uso: python analisis_entrega3.py && python tablas_entrega3.py --informe "../Informe Final/latex" """
+Uso: python analisis_entrega3.py && python tablas_entrega3.py --informe "../../1 Informe final/Fuente LaTeX" """
 import argparse
 import csv
 import math
@@ -147,6 +147,13 @@ def main():
   NOMBRES = [("demanda-20", r"Demanda $-20$\,\%"), ("demanda-10", r"Demanda $-10$\,\%"),
              ("demanda+10", r"Demanda $+10$\,\%"), ("demanda+20", r"Demanda $+20$\,\%"),
              ("demanda+30", r"Demanda $+30$\,\%"),
+             ("cargas-25", r"Tamaño de cargas $-25$\,\%"), ("cargas+25", r"Tamaño de cargas $+25$\,\%"),
+             ("cargas+50", r"Tamaño de cargas $+50$\,\%"),
+             ("congestion15", r"Congestión $+15$\,\%"), ("congestion30", r"Congestión $+30$\,\%"),
+             ("congestion50", r"Congestión $+50$\,\%"),
+             ("ventanas-15", r"Ventanas $-15$ min"), ("ventanas+30", r"Ventanas $+30$ min"),
+             ("jornada7", r"Jornada desde las 07:00"), ("sin_atraso", r"Sin atraso permitido"),
+             ("sin_division", r"Sin división"), ("hubs_todas", r"Transferencia para todas"),
              ("penal_x05", r"Externalización $\times0{,}5$"), ("penal_x2", r"Externalización $\times2$"),
              ("flota-40", r"Flota $-40$\,\%"), ("flota-25", r"Flota $-25$\,\%"),
              ("flota-10", r"Flota $-10$\,\%"), ("flota+25", r"Flota $+25$\,\%"),

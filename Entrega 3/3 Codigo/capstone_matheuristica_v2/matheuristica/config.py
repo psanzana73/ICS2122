@@ -123,8 +123,10 @@ class Config:
 
     @property
     def archivo_transversal(self) -> Path:
+        """Ruta del Excel con los datos transversales."""
         return self.dir_datos / "set_datos_transversal.xlsx"
 
     @property
     def archivo_instancias(self) -> Path:
+        """Ruta del Excel de instancias del tipo elegido (small o big)."""
         return self.dir_datos / f"instancias_{self.tipo_instancia}.xlsx"

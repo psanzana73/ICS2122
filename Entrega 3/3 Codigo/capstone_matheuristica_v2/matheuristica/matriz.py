@@ -25,6 +25,7 @@ R_TIERRA_KM = 6371.0088
 
 
 def haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Distancia en línea recta entre dos puntos (lat, lon), en km."""
     lat1, lon1 = math.radians(a[0]), math.radians(a[1])
     lat2, lon2 = math.radians(b[0]), math.radians(b[1])
     dlat, dlon = lat2 - lat1, lon2 - lon1
@@ -36,6 +37,7 @@ class Matriz:
     """Acceso O(1) a tiempo [min] y distancia [km] entre dos ids lógicos."""
 
     def __init__(self, ids: list[str], tiempos: np.ndarray, distancias: np.ndarray):
+        """Guarda las matrices y las pasa a diccionarios anidados para consultarlas rápido."""
         self.ids = ids
         self.idx = {k: i for i, k in enumerate(ids)}
         self.t = tiempos
@@ -47,9 +49,11 @@ class Matriz:
                    for a, i in self.idx.items()}
 
     def tiempo(self, a: str, b: str) -> float:
+        """Tiempo de viaje de `a` a `b`, en minutos."""
         return self._t[a][b]
 
     def dist(self, a: str, b: str) -> float:
+        """Distancia de `a` a `b`, en km."""
         return self._d[a][b]
 
     def escalar_tiempos(self, factor: float) -> None:
@@ -69,6 +73,7 @@ class Matriz:
         self._t[nuevo][nuevo] = self._d[nuevo][nuevo] = 0.0
 
     def vecinos(self, a: str, k: int) -> list[str]:
+        """Los `k` nodos más cercanos en tiempo a `a`, sin contarlo."""
         fila = self.t[self.idx[a]]
         orden = np.argsort(fila)[: k + 1]
         return [self.ids[i] for i in orden if self.ids[i] != a][:k]
@@ -76,6 +81,7 @@ class Matriz:
 
 # --------------------------------------------------------------------------- #
 def construir(cfg: Config, coords: dict[str, tuple[float, float]]) -> Matriz:
+    """Construye la matriz de tiempos y distancias (haversine u OSMnx), usando el cache si existe."""
     ids = sorted(coords)
     etiqueta = "osmnx" if cfg.usar_osmnx else "haversine"
     cache = cfg.dir_datos / f"matriz_{etiqueta}_{len(ids)}.npz"
@@ -98,6 +104,7 @@ def construir(cfg: Config, coords: dict[str, tuple[float, float]]) -> Matriz:
 
 
 def _matriz_haversine(cfg, ids, coords):
+    """Matrices de tiempo y distancia con haversine por el factor de circuidad y velocidad fija."""
     n = len(ids)
     t = np.zeros((n, n))
     d = np.zeros((n, n))
@@ -112,6 +119,7 @@ def _matriz_haversine(cfg, ids, coords):
 
 
 def _matriz_osmnx(cfg, ids, coords):
+    """Matrices de tiempo y distancia por calles con Dijkstra sobre el grafo vial de OSMnx."""
     import networkx as nx
     import osmnx as ox
 

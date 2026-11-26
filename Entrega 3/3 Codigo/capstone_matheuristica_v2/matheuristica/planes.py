@@ -8,7 +8,7 @@ Un *plan* es una forma completa de atender una solicitud:
 Un *tramo* es un par recogida-entrega elemental que un solo vehículo debe
 servir completo. Esta indirección es lo que permite que el maestro sea un
 particionamiento de conjuntos puro: la sincronización temporal queda congelada
-dentro del plan (ver Proposición 2 del informe).
+dentro del plan (ver "Sincronización en los hubs" en la Sección 7.2 del informe).
 
 Sobre `max_transport` en una transferencia: el plan compromete una ventana de
 retiro [pi_lo, pi_lo + W]. Como el fin real del retiro es >= pi_lo + s+, exigir

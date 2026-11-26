@@ -124,18 +124,21 @@ def prioridad_solicitud(s) -> tuple:
 
 
 def ventanas_solapadas(a, b) -> bool:
+    """True si las ventanas de retiro y de entrega de las dos solicitudes se solapan."""
     pickup = max(a.ini_pickup, b.ini_pickup) <= min(a.fin_pickup, b.fin_pickup)
     delivery = max(a.ini_delivery, b.ini_delivery) <= min(a.due_delivery, b.due_delivery)
     return pickup and delivery
 
 
 def cargas_compatibles(inst, clase_a: str, clase_b: str) -> bool:
+    """True si las dos clases de carga pueden ir juntas en el mismo vehículo."""
     if clase_a == clase_b:
         return True
     return frozenset((clase_a, clase_b)) not in inst.incompatibles
 
 
 def ubicacion_actual(k, paradas, base_de, cat):
+    """Último nodo de la ruta del vehículo `k`, o su base si todavía no tiene paradas."""
     if not paradas[k]:
         return base_de[k]
     ultimo_tid, ultimo_tipo = paradas[k][-1]
@@ -247,6 +250,7 @@ def dimensionar_flota(inst, carga, cfg, utilizacion_objetivo: float):
 
 
 def _objetivos_proporcionales(inst, carga, clase: str, cantidad: int):
+    """Reparte la cantidad de vehículos de una clase entre las bases en proporción a su carga."""
     pesos = {
         b: sum(carga.get((b, clase, d), 0.0) for d in inst.dias)
         for b in inst.bases
@@ -333,6 +337,7 @@ def posicionar_flota(inst, carga, vehiculos_activos):
 # Catálogo de planes alternativos
 # ---------------------------------------------------------------------------
 def agregar_planes_nuevos(cat, generador):
+    """Agrega al catálogo los planes que todavía no están y devuelve los ids de todos."""
     ids = []
     for plan, tramos in generador:
         pid = plan.id
@@ -343,12 +348,14 @@ def agregar_planes_nuevos(cat, generador):
 
 
 def planes_split_disponibles(s, cat, cfg):
+    """Planes de división de la solicitud, o lista vacía si no es divisible."""
     if not s.divisible:
         return []
     return agregar_planes_nuevos(cat, planes.planes_split(s, cfg))
 
 
 def planes_transferencia_disponibles(s, inst, M, cat, cfg):
+    """Planes de transferencia de la solicitud ordenados por tiempo de viaje pasando por el hub."""
     if not s.transferible:
         return []
     ids = agregar_planes_nuevos(cat, planes.planes_transferencia(s, inst, M, cfg))
@@ -363,6 +370,7 @@ def planes_transferencia_disponibles(s, inst, M, cat, cfg):
 # Evaluación secuencial de un plan
 # ---------------------------------------------------------------------------
 def capacidad_hub_ok(inst, cat, pid, uso_hub):
+    """True si el plan cabe en la capacidad diaria (operaciones y cantidad) de su hub."""
     plan = cat.planes[pid]
     if not plan.hub:
         return True
@@ -375,6 +383,7 @@ def capacidad_hub_ok(inst, cat, pid, uso_hub):
 
 
 def costo_adicional_plan(inst, cat, pid, hubs_abiertos):
+    """Costo extra del plan: handling en el hub más el costo fijo si el hub aún no está abierto."""
     plan = cat.planes[pid]
     costo = plan.costo_handling * plan.n_ops_hub
     if plan.hub and plan.hub not in hubs_abiertos:
@@ -479,6 +488,7 @@ def evaluar_plan(
 
 
 def clave_asignacion(a: AsignacionPlan):
+    """Clave para ordenar asignaciones: primero sin tardanza, luego sin sobretiempo, luego por costo."""
     return (
         int(a.tardanza_marginal > EPS),
         int(a.sobretiempo_marginal > EPS),
@@ -488,6 +498,7 @@ def clave_asignacion(a: AsignacionPlan):
 
 
 def comprometer_asignacion(a, paradas, rutas_actuales, cat, hubs_abiertos, uso_hub):
+    """Deja fija la asignación: actualiza paradas y rutas, y abre y carga el hub si el plan usa uno."""
     for asignacion in a.asignaciones:
         paradas[asignacion.vehiculo] = list(asignacion.nuevas_paradas)
         rutas_actuales[asignacion.vehiculo] = asignacion.ruta
@@ -699,6 +710,7 @@ def despachar_semana(inst, M, cfg, cat, seleccion, ev, vehiculos_activos, base_d
 
 def _armar(inst, cat, rutas, planes_usados, externalizadas, hubs_abiertos,
            vehiculos_activos, base_de):
+    """Arma la Solucion del caso base cobrando todos los vehículos, bases y hubs activados."""
     sol = armar_solucion(
         inst, cat, rutas, planes_usados, externalizadas,
         vehiculos_activos, base_de, sorted(inst.bases), sorted(hubs_abiertos),
@@ -833,6 +845,7 @@ def resolver_caso_base(
 # Exportación adicional del diseño semanal
 # ---------------------------------------------------------------------------
 def exportar_planificacion(inst, cfg, diag, sufijo):
+    """Exporta a CSV la carga estimada y los vehículos posicionados por base, clase y día."""
     filas = []
     carga = diag["carga"]
     posicion = diag["posicionamiento"]
@@ -858,6 +871,7 @@ def exportar_planificacion(inst, cfg, diag, sufijo):
 # CLI
 # ---------------------------------------------------------------------------
 def main():
+    """Lee los argumentos y corre el caso base para cada instancia y semana pedida."""
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

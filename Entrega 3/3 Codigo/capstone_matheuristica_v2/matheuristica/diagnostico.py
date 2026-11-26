@@ -34,6 +34,7 @@ MOTIVOS = {
 
 
 def analizar(inst: Instancia, M: Matriz, cfg: Config, cat: Catalogo) -> dict:
+    """Busca las solicitudes que no se pueden atender en forma directa y cuenta los motivos."""
     ev = Evaluador(inst, M, cfg, cat)
     motivos: Counter = Counter()
     detalle: list[dict] = []
@@ -82,6 +83,7 @@ def analizar(inst: Instancia, M: Matriz, cfg: Config, cat: Catalogo) -> dict:
 
 
 def imprimir(d: dict) -> None:
+    """Imprime el resumen del diagnóstico de solicitudes no atendibles."""
     print(f"[diagnóstico] {d['infactibles_directo']} solicitudes no son atendibles "
           f"de forma directa:")
     for motivo, n in sorted(d["motivos"].items(), key=lambda kv: -kv[1]):
