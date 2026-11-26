@@ -1,0 +1,105 @@
+==========================================================================
+  Instancia 7 (big) — semana 4
+==========================================================================
+[datos] 589 solicitudes | 60 vehículos | 9 bases | 8 hubs
+[matriz] cache: matriz_osmnx_120.npz
+[planes] 160 solicitudes exceden la capacidad de todo vehículo compatible: entran con plan de división desde la primera iteración
+[diagnóstico] 160 solicitudes no son atendibles de forma directa:
+     160  la cantidad supera la capacidad de todo vehículo compatible (requiere división)
+    -> 160 se recuperan con división
+    -> 0 son externalización forzosa (0.0% de la demanda): cota inferior de la tasa de externalización de CUALQUIER solución
+
+--- iteración 1/3 --------------------------------------------
+[inicial] caso base + VND como punto de partida: $41,575,385 | externalizadas = 32
+[inicial] mejor arranque GRASP+VND: $44,505,609 | externalizadas = 40
+[pool] 2510 columnas GRASP+VND (170s)
+Set parameter Username
+Set parameter LicenseID to value 2866113
+Academic license - for non-commercial use only - expires 2027-09-21
+[cg] ronda 1: +337 columnas | cota LP $41,575,385 -> $41,547,928 (0.07%)
+[maestro] costo = $41,575,385 | cota LP pool = $41,547,928 | gap MIP = 0.00% | externalizadas = 32 (6s)
+[completar] 2 externalizadas rescatadas por inserción: $41,575,385 -> $41,505,331 | externalizadas = 30 (3s)
+[reparación] 32 solicitudes críticas -> 50 planes nuevos (transferencia/división)
+
+--- iteración 2/3 --------------------------------------------
+[pool] 9344 columnas GRASP+VND (433s)
+[cg] ronda 1: +190 columnas | cota LP $37,880,221 -> $37,578,283 (0.80%)
+[cg] ronda 2: +193 columnas | cota LP $37,578,283 -> $37,269,160 (0.82%)
+[cg] ronda 3: +177 columnas | cota LP $37,269,160 -> $36,987,493 (0.76%)
+[cg] ronda 4: +185 columnas | cota LP $36,987,493 -> $36,883,988 (0.28%)
+[cg] ronda 5: +148 columnas | cota LP $36,883,988 -> $36,771,541 (0.30%)
+[cg] ronda 6: +135 columnas | cota LP $36,771,541 -> $36,684,287 (0.24%)
+[maestro] costo = $40,815,740 | cota LP pool = $36,684,287 | gap MIP = 9.07% | externalizadas = 30 (105s)
+[completar] ninguna inserción factible más barata que externalizar (3s)
+[reparación] 31 solicitudes críticas -> 0 planes nuevos (transferencia/división)
+
+--- iteración 3/3 --------------------------------------------
+[pool] 16424 columnas GRASP+VND (437s)
+[cg] ronda 1: +119 columnas | cota LP $36,207,076 -> $36,121,154 (0.24%)
+[cg] ronda 2: +115 columnas | cota LP $36,121,154 -> $36,064,197 (0.16%)
+[cg] ronda 3: +91 columnas | cota LP $36,064,197 -> $35,988,408 (0.21%)
+[cg] ronda 4: +73 columnas | cota LP $35,988,408 -> $35,938,536 (0.14%)
+[cg] ronda 5: +83 columnas | cota LP $35,938,536 -> $35,916,013 (0.06%)
+[maestro] costo = $40,357,594 | cota LP pool = $35,916,013 | gap MIP = 9.86% | externalizadas = 30 (131s)
+[completar] ninguna inserción factible más barata que externalizar (3s)
+
+==========================================================================
+  RESULTADOS
+==========================================================================
+  costo_total.................................  39,952,845.19
+  cota_inferior_pool..........................  35,916,012.93
+  gap_maestro.................................           0.10
+  gap_vs_cota_lp..............................           0.10
+  costo_fijo_vehiculos........................  10,460,000.00
+  costo_fijo_bases............................   1,410,000.00
+  costo_fijo_hubs.............................      70,000.00
+  costo_km....................................  21,810,221.52
+  costo_sobretiempo...........................     111,389.67
+  costo_tardanza..............................      23,234.00
+  costo_handling_hubs.........................       8,000.00
+  costo_externalizacion.......................   6,060,000.00
+  solicitudes_totales.........................            589
+  solicitudes_atendidas.......................            559
+  solicitudes_externalizadas..................             30
+  tasa_externalizacion........................           0.05
+  distancia_total_km..........................      28,089.24
+  sobretiempo_total_min.......................          65.52
+  vehiculo_dias_con_sobretiempo...............              8
+  vehiculo_dias_usados........................            156
+  tardanza_media_min..........................           0.03
+  tardanza_p90_min............................           0.00
+  utilizacion_jornada_media...................           0.71
+  vehiculos_activados.........................             33
+  vehiculos_disponibles.......................             60
+  bases_usadas................................              9
+  bases_disponibles...........................              9
+  hubs_habilitados............................              1
+  hubs_disponibles............................              8
+  transferencias..............................              1
+  solicitudes_divididas.......................            149
+  costo_por_solicitud.........................      67,831.66
+  km_por_solicitud_atendida...................          50.25
+  pct_entregas_atrasadas......................           0.00
+  km_directos_atendidas.......................      13,047.80
+  factor_recorrido............................           2.15
+  uso_capacidad_medio.........................           0.41
+  uso_capacidad_pico..........................           0.92
+  fraccion_km_vacio...........................           0.43
+  pct_rutas_1_2_tramos........................           0.15
+  tramos_por_ruta.............................           4.71
+  uso_semanal_flota...........................           0.95
+  vehiculo_dias_ociosos_pagados...............              9
+  veh_VAN_GENERAL.............................              7
+  veh_VAN_FRIO................................              8
+  veh_FURGON_FRIO.............................             18
+  externalizacion_forzosa.....................              0
+  externalizacion_evitable....................             30
+
+==========================================================================
+  VALIDACIÓN INDEPENDIENTE
+==========================================================================
+  vehículo-días usados / pagados: 156 / 165
+  OK: la solución cumple todas las restricciones del modelo
+  OK: ninguna externalización con vehículos ya pagados ociosos ese día
+
+  tiempo total 1572s | salidas en outputs/*_big_Instancia7_semana4_esc-cargas+25.csv

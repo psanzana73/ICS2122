@@ -1,0 +1,9 @@
+solicitud,plan,tipo,hub,dia
+D1_R22#S2,D1_R22#S2,split,,1
+D1_R23#S3,D1_R23#S3,split,,1
+D2_R145#S2,D2_R145#S2,split,,2
+D4_R380#S2,D4_R380#S2,split,,4
+D4_R459#S3,D4_R459#S3,split,,4
+D4_R363#S3,D4_R363#S3,split,,4
+D5_R582#S2,D5_R582#S2,split,,5
+D5_R489#S2,D5_R489#S2,split,,5
